@@ -103,7 +103,7 @@ On a Core with module SDK 1.6.0, whose scheduler can run a job in steps (`contex
 | `migrations/` | `0001_create_visits_tables.sql`, `0002_create_visits_first_tables.sql` (team lookup credentials, caches and limit), `0003_optional_headcount.sql`, `0004_drop_first_caches.sql` (drops the FIRST caches now kept by Core) and `reviewed.json` with their SHA-256 |
 | `tests/` | `npm test`: unit, SQL and route tests, with an Intl stand-in for the SDK's civil-time helpers, a D1-shaped adapter over Node's built-in SQLite and synthetic email, Discord, Outreach and FIRST connection in `tests/helpers/` |
 | `scripts/verify-with-core.mjs` | Composes this commit into a Core checkout, then typechecks and builds it |
-| `scripts/plugin-release.mjs`, `scripts/release-policy.mjs` | Release, nightly and version rules, the same as the official plugins |
+| `scripts/plugin-release.mjs`, `scripts/release-policy.mjs` | Release and version rules, the same as the official plugins |
 | `.github/plugin-release.json` | Repository, release title and pinned Core |
 | `CHANGELOG.md`, `docs/releases/` | Release summaries and the patch notes published with each release |
 
@@ -125,7 +125,7 @@ Rules Core enforces when it composes the plugin: plugin code imports only `@lanc
 
 **Verify** (`.github/workflows/ci.yml`) runs on every push to `main`, every pull request and on demand. It runs `npm test`, checks out the LancerLogin Core commit pinned in `.github/plugin-release.json` from the public [isriah/LancerLogin](https://github.com/isriah/LancerLogin) repository, composes this plugin commit into it with Core's official plugins, and typechecks and builds the composed Worker and dashboard. The pin is currently Core `v2.1.0-beta.4`, recorded by its full commit SHA with the tag beside it for people; it must name a published Core release inside the supported range (see [Compatibility](#compatibility)).
 
-Verify also runs a second, non-blocking entry, **verify against Core main**: the same checks with this commit composed into the `main` branch of that Core repository. It shows a change in Core that breaks this plugin before the pin moves. Core main can change without this plugin changing, so a failure there doesn't block pull requests, releases or nightly builds (they require the pinned `verify` job), but it is a warning to act on: fix the plugin, or report the Core change.
+Verify also runs a second, non-blocking entry, **verify against Core main**: the same checks with this commit composed into the `main` branch of that Core repository. It shows a change in Core that breaks this plugin before the pin moves. Core main can change without this plugin changing, so a failure there doesn't block pull requests or releases (they require the pinned `verify` job), but it is a warning to act on: fix the plugin, or report the Core change.
 
 No repository secrets are needed. Two optional secrets are used only when set, for a Core pin that is private: `LANCERLOGIN_CORE_TOKEN` (Contents: read on that Core repository) and `LANCERLOGIN_PLUGIN_TOKEN` (read access to private plugin repositories that Core composes).
 
@@ -135,9 +135,8 @@ Releases follow LancerLogin's rules. The highest version wins, never the most re
 
 | Track | Tags | Offered to | Use for |
 | --- | --- | --- | --- |
-| Stable | `vX.Y.Z` | Stable, Beta and Nightly | Production installations |
-| Beta | `vX.Y.Z-beta.N`, GitHub prerelease | Beta and Nightly | Installations that opted in to early releases |
-| Nightly | `vX.Y.Z-nightly.YYYYMMDD`, GitHub prerelease | Nightly only | **Test installations only** |
+| Stable | `vX.Y.Z` | Stable and Beta | Production installations |
+| Beta | `vX.Y.Z-beta.N`, GitHub prerelease | Beta | Installations that opted in to early releases |
 
 1. On `main`, set `package.json` `version`, add `docs/releases/vX.Y.Z.md` (title `# LancerLogin Guest Visits plugin vX.Y.Z`, a short summary, then **Bugs fixed**, **Features added** and **Features removed**, writing `None.` for an empty section) and a `## [X.Y.Z] - YYYY-MM-DD` entry in `CHANGELOG.md` (the release date replaces `Unreleased`). Commit them as `Release vX.Y.Z`.
 2. Wait for **Verify** to pass for that exact commit on `main`.
@@ -145,8 +144,6 @@ Releases follow LancerLogin's rules. The highest version wins, never the most re
 4. **Release plugin** (`.github/workflows/release.yml`) checks the version, notes, changelog and release commit, requires the successful Verify run for that exact commit, and prepares a draft release with the patch notes.
 5. Publish from a checkout of the repository with your GitHub CLI login: `node scripts/plugin-release.mjs publish vX.Y.Z` to check, then `node scripts/plugin-release.mjs publish vX.Y.Z --publish`.
 6. Installations adopt the release by updating their pin, for example with `npm run plugins:resolve`.
-
-**Nightly plugin build** (`.github/workflows/nightly.yml`) runs daily and on demand from `main`. It publishes `vX.Y.Z-nightly.YYYYMMDD` only when `main` has commits that are not in any release and Verify passed for that exact commit. Nightly builds never become Latest and are never offered to the Stable or Beta tracks.
 
 Patch notes for each stable and beta release are in [docs/releases](docs/releases/README.md); [CHANGELOG.md](CHANGELOG.md) summarizes every release.
 
