@@ -1,10 +1,10 @@
 name: Verify
 # Verifies this plugin commit composed into the LancerLogin Core commit pinned in .github/plugin-release.json.
-# Releases and nightly builds require a successful run of this workflow for their exact commit on main.
+# Releases require a successful run of this workflow for their exact commit on main.
 #
 # A second, non-blocking entry composes the same commit into Core's main branch, so a change in Core that breaks this
 # plugin shows up before the pin is moved. It can fail while Core main is mid-change without blocking this plugin's
-# pull requests, releases or nightly builds; a red "verify against Core main" job is still a warning to act on.
+# pull requests or releases; a red "verify against Core main" job is still a warning to act on.
 #
 # The pinned Core is the public isriah/LancerLogin repository and its official plugins are public, so no repository
 # secret is needed. Two optional secrets exist only for a Core pin that is private:
@@ -34,7 +34,7 @@ jobs:
         with:
           args: -color
   verify:
-    # The pinned entry keeps the job name "verify" that releases and nightly builds require (scripts/plugin-release.mjs).
+    # The pinned entry keeps the job name "verify" that releases require (scripts/plugin-release.mjs).
     name: ${{ matrix.core == 'main' && 'verify against Core main' || 'verify' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
