@@ -76,7 +76,7 @@ jobs:
       - name: Install Core dependencies
         working-directory: core
         run: npm ci --no-audit
-      - name: Compose this plugin commit into that Core, then typecheck and build it
+      - name: Verify this plugin commit composed into that Core
         env:
           LANCERLOGIN_PLUGIN_TOKEN: ${{ secrets.LANCERLOGIN_PLUGIN_TOKEN }}
         run: node plugin/scripts/verify-with-core.mjs --core core --mode acceptance ${{ matrix.flags }}
