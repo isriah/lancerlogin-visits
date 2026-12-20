@@ -3,7 +3,7 @@
   "title": "LancerLogin Guest Visits plugin",
   "core": {
     "repository": "isriah/LancerLogin",
-    "tag": "v2.1.0-beta.4",
-    "commit": "43b45dbf720ecad5b4c9cbe14635ae12cad66105"
+    "tag": "v2.1.0-beta.23",
+    "commit": "d6f7f6070eba01b843fb7218adc1ece78ed99721"
   }
 }
